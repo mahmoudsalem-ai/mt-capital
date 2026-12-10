@@ -42,7 +42,7 @@ td{padding:9px 10px;border-top:1px solid var(--ln);vertical-align:top}tr{cursor:
 <section id="res" class="res empty">اكتب كود الوحدة اللي العميل بعته في رسالة الواتساب</section>
 <h3 class="t">كل الوحدات</h3>
 <div class="fl"><select id="fd"><option value="">كل الأنواع</option></select><select id="fa"><option value="">كل المناطق</option></select></div>
-<div class="tw"><table><thead><tr><th>الكود</th><th>النوع</th><th>المنطقة</th><th>الوحدة</th><th>المكان</th><th>السعر</th></tr></thead><tbody id="tb"><tr><td colspan="6" class="ld">جاري تحميل الوحدات...</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>الكود</th><th>النوع</th><th>المنطقة</th><th>الوحدة</th><th>المكان</th><th>السعر</th><th>الحالة</th><th>اتعرضت</th></tr></thead><tbody id="tb"><tr><td colspan="8" class="ld">جاري تحميل الوحدات...</td></tr></tbody></table></div>
 </main>
 <script>
 {
@@ -55,7 +55,7 @@ const $=id=>document.getElementById(id);
 function show(d){cur=d;const r=$('res');if(!d){r.className='res empty';r.textContent='مفيش وحدة بالكود ده. اتأكد من الرقم أو جرّب كلمة من اسم الوحدة.';return}
 r.className='res';
 const pics=d.img&&d.img.length?`<div class="pics">${d.img.map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`:'<div class="noimg">مفيش صور للوحدة دي</div>';
-r.innerHTML=`<div>${pics}</div><div><div class="cd">${esc(d._c)}</div><h2>${esc(clean(d.hook))}</h2><p class="sub">${esc(clean(d.sub))}</p><div class="tg"><span class="b">${esc(d.deal)}</span><span>${esc(d.cat)}</span><span class="a">${esc(d.area)}</span></div><ul>${d.feats.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${d.price.length?`<div class="pr">${esc(d.price.join(' – '))}</div>`:''}<div class="bt"><button id="cp">نسخ التفاصيل للعميل</button><a class="g" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt(d))}">ابعتها واتساب</a><a class="o" target="_blank" href="index.html#">افتح الموقع</a></div><div class="ok" id="ok"></div></div>`;
+r.innerHTML=`<div>${pics}</div><div><div class="cd">${esc(d._c)}</div><h2>${esc(clean(d.hook))}</h2><p class="sub">${esc(clean(d.sub))}</p><p class="sub">📅 اتعرضت: ${esc(d.date||'—')}</p><div class="tg"><span style="${(d.status||'متاحة')==='متاحة'?'background:#123d26;color:#7fe0a5':'background:#4a1212;color:#ff9b9b'}">${esc(d.status||'متاحة')}</span><span class="b">${esc(d.deal)}</span><span>${esc(d.cat)}</span><span class="a">${esc(d.area)}</span></div><ul>${d.feats.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>${d.price.length?`<div class="pr">${esc(d.price.join(' – '))}</div>`:''}<div class="bt"><button id="cp">نسخ التفاصيل للعميل</button><a class="g" target="_blank" href="https://wa.me/?text=${encodeURIComponent(txt(d))}">ابعتها واتساب</a><a class="o" target="_blank" href="index.html#">افتح الموقع</a></div><div class="ok" id="ok"></div></div>`;
 $('cp').onclick=async()=>{try{await navigator.clipboard.writeText(txt(d));$('ok').textContent='اتنسخت ✓'}catch(e){$('ok').textContent='النسخ مش متاح هنا'}}}
 function txt(d){return `🏠 ${clean(d.hook)}\n📍 ${clean(d.sub)}\n${d.feats.map(f=>'✅ '+f).join('\n')}${d.price.length?'\n💰 '+d.price.join(' – '):''}\n🔖 كود: ${d._c}\n\n📞 MT Capital – 01096666295`}
 function find(q){q=N(q.trim());if(!q)return null;const n=q.replace(/[^0-9]/g,'');
@@ -63,7 +63,7 @@ if(n.length===4){const e=D.find(d=>d._c.endsWith(n));if(e)return e}
 return D.find(d=>N(d._c+' '+d.hook+' '+d.sub+' '+d.feats.join(' ')).includes(q))||null}
 function table(){const fd=$('fd').value,fa=$('fa').value,q=N($('q').value.trim());
 const L=D.filter(d=>(!fd||d.deal===fd)&&(!fa||d.area===fa)&&(!q||N(d._c+' '+d.hook+' '+d.sub+' '+d.feats.join(' ')).includes(q.replace(/^mt-?/,''))||!q));
-$('tb').innerHTML=L.map((d,i)=>`<tr data-c="${esc(d._c)}"><td class="c">${esc(d._c)}</td><td>${esc(d.deal)}</td><td>${esc(d.area)}</td><td class="h">${esc(clean(d.hook))}</td><td>${esc(clean(d.sub))}</td><td class="p">${esc(d.price[0]||'—')}</td></tr>`).join('')||'<tr><td colspan="6" class="ld">مفيش نتايج</td></tr>'}
+$('tb').innerHTML=L.map((d,i)=>`<tr data-c="${esc(d._c)}"><td class="c">${esc(d._c)}</td><td>${esc(d.deal)}</td><td>${esc(d.area)}</td><td class="h">${esc(clean(d.hook))}</td><td>${esc(clean(d.sub))}</td><td class="p">${esc(d.price[0]||'—')}</td><td style="color:${(d.status||'متاحة')==='متاحة'?'#7fe0a5':'#ff9b9b'};white-space:nowrap">${esc(d.status||'متاحة')}</td><td style="white-space:nowrap;color:var(--mut)">${esc(d.date||'')}</td></tr>`).join('')||'<tr><td colspan="8" class="ld">مفيش نتايج</td></tr>'}
 $('tb').onclick=e=>{const tr=e.target.closest('tr[data-c]');if(!tr)return;show(D.find(d=>d._c===tr.dataset.c));scrollTo({top:0,behavior:'smooth'})};
 $('q').oninput=()=>{const v=$('q').value;if(v.trim())show(find(v));else{const r=$('res');r.className='res empty';r.textContent='اكتب كود الوحدة اللي العميل بعته في رسالة الواتساب'}table()};
 $('fd').onchange=table;$('fa').onchange=table;
@@ -72,8 +72,8 @@ const m=h.match(/const D=(\[[\s\S]*?\]);let deal/);D=JSON.parse(m[1]);D.forEach(
 const deals=[...new Set(D.map(d=>d.deal))],areas=[...new Set(D.map(d=>d.area))];
 deals.forEach(v=>$('fd').insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`));areas.forEach(v=>$('fa').insertAdjacentHTML('beforeend',`<option>${esc(v)}</option>`));
 const c=v=>D.filter(d=>d.deal===v).length;
-$('st').innerHTML=`<div>الإجمالي<b>${D.length}</b></div><div>من المطور<b>${c('من المطور')}</b></div><div>من المالك<b>${c('من المالك')}</b></div><div>طلبات شراء<b>${c('طلبات شراء')}</b></div>`;
+$('st').innerHTML=`<div>الإجمالي<b>${D.length}</b></div><div>متاحة<b>${D.filter(d=>(d.status||'متاحة')==='متاحة').length}</b></div><div>من المطور<b>${c('من المطور')}</b></div><div>من المالك<b>${c('من المالك')}</b></div><div>طلبات شراء<b>${c('طلبات شراء')}</b></div>`;
 table();const h0=location.hash.replace('#','');if(h0){$('q').value=h0;show(find(h0))}
-}).catch(()=>{$('tb').innerHTML='<tr><td colspan="6" class="ld">مش قادر يحمّل البيانات – جرّب تعمل ريفريش</td></tr>'});
+}).catch(()=>{$('tb').innerHTML='<tr><td colspan="8" class="ld">مش قادر يحمّل البيانات – جرّب تعمل ريفريش</td></tr>'});
 }
 </script></body></html>
